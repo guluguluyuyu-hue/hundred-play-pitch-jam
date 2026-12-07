@@ -13,6 +13,17 @@ const PITCH = [
   "Every fare is a new ghost with a new errand, and the city rebuilds itself from their memories \u2014 new streets, new shortcuts, new secrets \u2014 so no two shifts drive the same town; deliver each ghost before the meter runs out, or they fade and their errand is lost forever.",
 ].join("\n") + "\n";
 
+// Gate: validate the entry before writing it. The pitch must be exactly
+// 4 lines, at most 120 words, at most 800 characters, and non-empty
+// (non-whitespace UTF-8). Throwing here fails loudly instead of writing
+// a malformed entry.
+const lines = PITCH.trimEnd().split("\n");
+const wordCount = PITCH.trim().split(/\s+/).filter(Boolean).length;
+if (lines.length !== 4) throw new Error(`pitch must be 4 lines, got ${lines.length}`);
+if (PITCH.trim().length === 0) throw new Error("pitch must not be empty");
+if (wordCount > 120) throw new Error(`pitch must be at most 120 words, got ${wordCount}`);
+if (PITCH.length > 800) throw new Error(`pitch must be at most 800 characters, got ${PITCH.length}`);
+
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), PITCH, "utf8");
